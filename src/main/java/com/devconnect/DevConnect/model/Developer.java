@@ -1,79 +1,58 @@
 package com.devconnect.DevConnect.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-
-/**
- * Developer is a JPA entity mapped to the "developers" table.
- * Hibernate will create/manage this table based on our annotations.
- */
 @Entity
 @Table(name = "developers")
-//@IdClass(DeveloperId.class)
 public class Developer {
-
-//    @EmbeddedId
-//    private DeveloperId developerId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "developer_id")
     private Long developerId;
 
-    @Column(name = "name",
-            nullable = false)
+    @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name = "email",
-            nullable = false,
-            unique = true)
+    @Column(name = "email", nullable = false, unique = true)
     private String email;
 
-    @Column(name = "phone_number",
-            nullable = false,
-            unique = true)
+    @Column(name = "phone_number", nullable = false, unique = true)
     private String phoneNumber;
 
-    @Column(name = "bio",
-            nullable = false)
+    @Column(name = "bio", nullable = false, length = 2000)
     private String bio;
 
     private String city;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-            name = "developer_skills", //Join Table Name
-            joinColumns = @JoinColumn(name = "developer_id"), //FK pointing to this(Developer) entity
+            name = "developer_skills",
+            joinColumns = @JoinColumn(name = "developer_id"),
             inverseJoinColumns = @JoinColumn(name = "skill_id")
-     )
-    private List<Skill> skills;
+    )
+    private List<Skill> skills = new ArrayList<>();
 
-    @Column(name = "linkedin_url",
-            unique = true)
-    private String linkedInURL;
+    @Column(name = "linkedin_url", unique = true)
+    private String linkedinUrl;
 
-    @Column(name = "github_url",
-            unique = true)
-    private String githubInURL;
+    @Column(name = "github_url", unique = true)
+    private String githubUrl;
 
     @Column(name = "years_of_experience")
     private Double yearsOfExperience;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // One to Many with projects
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
-    @JsonIgnore
     private List<Project> ownedProjects = new ArrayList<>();
 
     @OneToMany(mappedBy = "developer", cascade = CascadeType.ALL)
@@ -81,37 +60,15 @@ public class Developer {
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        createdAt = LocalDateTime.now();
+        updatedAt = createdAt;
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
     }
 
-
-    public Developer() { // Required by JPA — must have no-arg constructor
-    }
-
-    public Developer(Long developerId, String name, String email) {
-        this.developerId = developerId;
-        this.name = name;
-        this.email = email;
-        this.skills = new ArrayList<>();
-        createdAt = LocalDateTime.now();
-    }
-
-    public Developer(Long developerId, String name, String email, String phoneNumber) {
-        this.developerId = developerId;
-        this.name = name;
-        this.email = email;
-        this.skills = new ArrayList<>();
-        this.phoneNumber = phoneNumber;
-        createdAt = LocalDateTime.now();
-    }
-
-    // ─── Getters and Setters ─────────────────────────────────────
     public Long getDeveloperId() {
         return developerId;
     }
@@ -129,11 +86,19 @@ public class Developer {
     }
 
     public String getEmail() {
-        return this.email;
+        return email;
     }
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 
     public String getBio() {
@@ -144,49 +109,36 @@ public class Developer {
         this.bio = bio;
     }
 
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
     public List<Skill> getSkills() {
         return skills;
     }
 
-    // Is this method safe?
     public void setSkills(List<Skill> skills) {
-        if (this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-
-        this.skills.addAll(skills);
-
+        this.skills = skills;
     }
 
-    public void addSkill(Skill skill) {
-        if (skills == null) {
-            skills = new ArrayList<>();
-        }
-        this.skills.add(skill);
+    public String getLinkedinUrl() {
+        return linkedinUrl;
     }
 
-    public void addSkills(List<Skill> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        } else {
-            this.skills.addAll(skills);
-        }
+    public void setLinkedinUrl(String linkedinUrl) {
+        this.linkedinUrl = linkedinUrl;
     }
 
-    public String getLinkedInURL() {
-        return linkedInURL;
+    public String getGithubUrl() {
+        return githubUrl;
     }
 
-    public void setLinkedInURL(String linkedInURL) {
-        this.linkedInURL = linkedInURL;
-    }
-
-    public String getGithubInURL() {
-        return githubInURL;
-    }
-
-    public void setGithubInURL(String githubInURL) {
-        this.githubInURL = githubInURL;
+    public void setGithubUrl(String githubUrl) {
+        this.githubUrl = githubUrl;
     }
 
     public Double getYearsOfExperience() {
@@ -199,22 +151,6 @@ public class Developer {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
-    }
-
-    public String getCity() {
-        return city;
-    }
-
-    public void setCity(String city) {
-        this.city = city;
-    }
-
-    public String getPhoneNumber() {
-        return phoneNumber;
-    }
-
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
     }
 
     public LocalDateTime getUpdatedAt() {
